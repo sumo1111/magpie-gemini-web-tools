@@ -14,9 +14,10 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
   if (!options || typeof options !== 'object' || Array.isArray(options)) {
     settings(options);
   }
-  const { studio: _studio, webToolEnhancement = true, webToolDiagnostics = false, ...webOptions } = options;
-  if (typeof webToolEnhancement !== 'boolean' || typeof webToolDiagnostics !== 'boolean') {
-    throw new Error('webToolEnhancement and webToolDiagnostics must be boolean');
+  const { studio: _studio, webToolEnhancement = true, webToolDiagnostics = false,
+    webToolSimulation = true, gwm = false, ...webOptions } = options;
+  if (![webToolEnhancement, webToolDiagnostics, webToolSimulation, gwm].every(v => typeof v === 'boolean')) {
+    throw new Error('webToolEnhancement, webToolSimulation, webToolDiagnostics and gwm must be boolean');
   }
   const opts = settings(webOptions);
   // The original package may still own the shared backend. This fork never
@@ -25,7 +26,7 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
 
   // Bring a backend set up earlier back after Magpie or the computer restarts. Not awaited:
   // requests that arrive first start it themselves through forwardManaged.
-  if (localBackend()) {
+  if (!gwm && localBackend()) {
     ensureBackend({ proxy: opts.proxy })
       .then(async local => {
         if (!opts.proxy) return;
@@ -48,7 +49,7 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
       // Gemini Web can take minutes to answer (#33). The backend still caps each way out to
       // Google (per-IP limits), and Magpie's own setting on the provider goes over this.
       maxConcurrency: 2,
-      methods: createAuthMethods({ input: _input, opts, inContainer }),
+      methods: createAuthMethods({ input: _input, opts, inContainer }).filter(m => !gwm || m.type === 'api'),
       async loader(getAuth) {
         const auth = await getAuth();
         if (retiredTask(auth)) throw retiredTaskError();
@@ -61,8 +62,8 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
           // uploaded as message.txt, which takes one of those slots. AI Studio calls forward()
           // without this flag.
           fetch: (input, init) => enhancedFetch(input, init,
-            (url, request) => forwardManaged(url, request, getAuth, { ...opts, maxImages: 'auto' }),
-            { ...opts, webToolEnhancement, webToolDiagnostics })
+            (url, request) => forwardManaged(url, request, getAuth, { ...opts, maxImages: 'auto', gwm }),
+            { ...opts, webToolEnhancement, webToolDiagnostics, webToolSimulation, gwm })
         };
       },
       // Magpie's usage card: the 5-hour and weekly limits of each Google account in the local
@@ -98,7 +99,7 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
         try {
           return await listModels(c, opts);
         } catch (err) {
-          if (!err.unreachable || !managedBackend(c.baseURL, c.key)) throw err;
+          if (gwm || !err.unreachable || !managedBackend(c.baseURL, c.key)) throw err;
           await ensureBackend({ proxy: opts.proxy });
           return listModels(c, opts);
         }
