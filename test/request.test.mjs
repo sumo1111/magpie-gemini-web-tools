@@ -9,6 +9,16 @@ const result = id => ({role: 'tool', tool_call_id: id, content: '/必须调用�
 const mark = '/必须调用工具\n';
 const base = {model: 'test', tools: [tool('calc'), tool('time')], messages: [user('hi')]};
 
+test('only a missed required call gets a client-execution reminder on retry', () => {
+  const plan=prepare({...base,tool_choice:{type:'function',function:{name:'time'}}});
+  const next=repairBody(plan,'missing_tool_call');
+  assert.match(next.messages.at(-1).content,/name = "time"/);
+  assert.deepEqual(next.messages.at(-2),user('hi'));
+  assert.deepEqual(plan.body.messages.at(-1),user('hi'));
+  assert.deepEqual(repairBody(prepare(base),'missing_tool_call').messages.at(-1),user('hi'));
+  assert.deepEqual(next.tools,base.tools);
+});
+
 test('no tool requests and legacy functions use the original path', () => {
   assert.equal(prepare({messages: [user('Hello')]}), null);
   assert.equal(prepare({...base, tools: [], tool_choice: 'auto'}), null);

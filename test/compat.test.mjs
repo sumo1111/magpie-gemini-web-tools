@@ -146,7 +146,8 @@ test('streaming coding-agent request preserves multipart input and exposes only 
     assert.equal(sent.stream, true);
     assert.deepEqual(sent.stream_options, body.stream_options);
     assert.deepEqual(sent.tools, body.tools);
-    assert.deepEqual(sent.messages.at(-1), user);
+    assert.deepEqual(sent.messages.at(-count), user);
+    if (count === 2) assert.match(sent.messages.at(-1).content, /name = "read_file"/);
     const data = count === 1 ? event({ content: 'FAKE_COMPLETION' }, 'stop')
       : event({ tool_calls: [{ index: 0, ...call('read-1', read, { path: '说明.md' }) }] }) +
         event({}, 'tool_calls');

@@ -1,6 +1,6 @@
 {
   "name": "magpie-gemini-web-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Gemini Web Tools for Magpie. Web-only fork with validated tool calls, SSE and multi-turn recovery.",
   "type": "module",
   "main": "./index.mjs",
