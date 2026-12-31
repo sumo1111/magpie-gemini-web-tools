@@ -1,7 +1,7 @@
 {
   "name": "magpie-gemini-web-tools",
-  "version": "1.1.0",
-  "description": "Gemini Web Tools for Magpie. Web-only fork with validated tool calls, SSE and multi-turn recovery.",
+  "version": "1.2.0",
+  "description": "Independent Gemini Web and Google AI Studio sign-in windows for Magpie. Validated tool calls for Gemini Web.",
   "type": "module",
   "main": "./index.mjs",
   "exports": "./index.mjs",
@@ -19,7 +19,9 @@
     "scripts/backend.mjs",
     "README.md",
     "LICENSE",
-    "LICENSE-UPSTREAM"
+    "LICENSE-UPSTREAM",
+    "scripts/studio.mjs",
+    "LICENSE-AISTUDIO"
   ],
   "keywords": [
     "magpie-plugin",

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import * as pkg from '../index.mjs';
 import meta from '../package.json' with {type:'json'};
 
-test('independent package serves only gemini-web and accepts existing provider auth',async t=>{
+test('independent Web module serves only gemini-web and accepts existing provider auth',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'gemini-tools-dist-'));
   const prior=process.env.GEMINI_WEB_DATA_DIR;
   process.env.GEMINI_WEB_DATA_DIR=dir;
@@ -17,7 +17,7 @@ test('independent package serves only gemini-web and accepts existing provider a
   });
   assert.equal(meta.name,'magpie-gemini-web-tools');
   assert.equal(pkg.default,pkg.GeminiWebPlugin);
-  assert.ok(!('AIStudioPlugin' in pkg));
+  assert.equal(typeof pkg.AIStudioPlugin, 'function');
   const plugin=await pkg.default({directory:dir});
   const config={provider:{'ai-studio':{unchanged:true}}};
   await plugin.config(config);

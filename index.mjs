@@ -14,7 +14,7 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
   if (!options || typeof options !== 'object' || Array.isArray(options)) {
     settings(options);
   }
-  const { studio: _studio, webToolEnhancement = true, webToolDiagnostics = false,
+  const { studio: _studio, studioEnabled: _studioEnabled, webToolEnhancement = true, webToolDiagnostics = false,
     webToolSimulation = true, gwm = false, ...webOptions } = options;
   if (![webToolEnhancement, webToolDiagnostics, webToolSimulation, gwm].every(v => typeof v === 'boolean')) {
     throw new Error('webToolEnhancement, webToolSimulation, webToolDiagnostics and gwm must be boolean');
@@ -107,5 +107,16 @@ export const GeminiWebPlugin = async (_input, options = {}) => {
     }
   };
 };
+
+// Magpie discovers each exported factory separately. Load Studio lazily so
+// a Web-only setup can keep using the upstream service without starting it.
+export async function AIStudioPlugin(input, options = {}) {
+  if (options.studioEnabled !== undefined && typeof options.studioEnabled !== 'boolean') {
+    throw new Error('studioEnabled must be a boolean');
+  }
+  if (options.studioEnabled === false) return {};
+  const { AIStudioPlugin: studio } = await import('./lib/studio.mjs');
+  return studio(input, { studio: options.studio });
+}
 
 export default GeminiWebPlugin;
